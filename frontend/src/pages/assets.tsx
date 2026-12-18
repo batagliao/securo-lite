@@ -301,8 +301,8 @@ const SHOW_SOLD_KEY = 'securo:assets:showSold'
 // frontend (issue #315) — rather than a cryptic "Error".
 // A trade a connected bank reported. Its sync rewrites it from the bank's
 // data, so editing or deleting it here would be silently undone.
-function isSyncedTransaction(tx: AssetTransaction): boolean {
-  return tx.source !== 'manual' && tx.source !== 'import'
+function isSyncedTransaction(tx: AssetTransaction, holding: Asset | undefined): boolean {
+  return tx.source !== 'manual' && tx.source !== 'import' && (holding === undefined || holding.connection_id != null)
 }
 
 function SyncedTransactionBadge() {
@@ -734,6 +734,22 @@ export default function AssetsPage() {
             })
           : assetErrorMessage(e, t('common.error')),
       )
+    },
+  })
+
+  // Growth-rule periods on demand: the manual twin of the scheduled sweep,
+  // pinned to the workspace that asked like the price refresh above.
+  const applyGrowthRulesMutation = useMutation({
+    mutationFn: (workspaceId: string | null) => assets.applyGrowthRules(workspaceId),
+    onSuccess: (data, requestedWorkspaceId) => {
+      if (requestedWorkspaceId !== (workspace?.id ?? null)) return
+      refetchAssetViews()
+      queryClient.invalidateQueries({ queryKey: ['asset-values'] })
+      toast.success(t('assets.growthApplied', { count: data.created }))
+    },
+    onError: (e, requestedWorkspaceId) => {
+      if (requestedWorkspaceId !== (workspace?.id ?? null)) return
+      toast.error(assetErrorMessage(e, t('common.error')))
     },
   })
 
@@ -1887,6 +1903,19 @@ export default function AssetsPage() {
                   className={refreshAllPricesMutation.isPending ? 'animate-spin' : ''}
                 />
                 {t('assets.refreshAllPrices')}
+              </Button>
+              <Button
+                onClick={() => applyGrowthRulesMutation.mutate(workspace?.id ?? null)}
+                variant="outline"
+                className="gap-1.5"
+                disabled={applyGrowthRulesMutation.isPending}
+                aria-label={t('assets.applyGrowthRules')}
+              >
+                <TrendingUp
+                  size={16}
+                  className={applyGrowthRulesMutation.isPending ? 'animate-spin' : ''}
+                />
+                {t('assets.applyGrowthRules')}
               </Button>
               <Button onClick={() => navigate('/import?tab=investments')} variant="outline" className="gap-1.5">
                 <Upload size={16} />
@@ -3558,6 +3587,14 @@ function AssetTransactionsTab({
     queryKey: ['asset-transactions'],
     queryFn: () => assets.allTransactions(),
   })
+  // A trade of an archived holding is listed even while Show archived is off, so its holding comes from the archived list.
+  const { data: archivedHoldings } = useQuery({
+    queryKey: ['assets', 'archived'],
+    queryFn: () => assets.list(true),
+    enabled: (txs ?? []).some((tx) => !holdings.some((h) => h.id === tx.asset_id)),
+  })
+  const holdingOf = (tx: AssetTransaction) =>
+    holdings.find((h) => h.id === tx.asset_id) ?? archivedHoldings?.find((h) => h.id === tx.asset_id)
 
   // Bank-synced holdings are left out: their position comes from the
   // connection, so buys and sells can't be recorded against them by hand.
@@ -3801,8 +3838,8 @@ function AssetTransactionsTab({
                     )}
                   </div>
                 )}
-                {isSyncedTransaction(tx) && <SyncedTransactionBadge />}
-                {canWrite && !isSyncedTransaction(tx) && (
+                {isSyncedTransaction(tx, holdingOf(tx)) && <SyncedTransactionBadge />}
+                {canWrite && !isSyncedTransaction(tx, holdingOf(tx)) && (
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       onClick={() => openEdit(tx)}
@@ -4066,8 +4103,8 @@ export function HoldingLedger({
                   {mask(formatCurrency(tx.quantity * tx.price, asset.currency, locale))}
                 </span>
               )}
-              {isSyncedTransaction(tx) && <SyncedTransactionBadge />}
-              {canWrite && !isSyncedTransaction(tx) && (
+              {isSyncedTransaction(tx, asset) && <SyncedTransactionBadge />}
+              {canWrite && !isSyncedTransaction(tx, asset) && (
                 <button
                   onClick={() => deleteMutation.mutate(tx.id)}
                   disabled={deleteMutation.isPending}

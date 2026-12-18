@@ -1647,7 +1647,9 @@
     "nextPaymentSplit": "{{date}} · úrok {{interest}} · istina {{principal}}",
     "remaining": "Zostávajúce splátky",
     "remainingValue": "{{remaining}} z {{total}}",
+    "remainingByContract": "Podľa zmluvy: {{remaining}} z {{total}}",
     "totalInterest": "Úroky spolu",
+    "remainingInterest": "Zostávajúce úroky týmto tempom",
     "payoff": "Splatenie podľa zmluvy",
     "projectedPayoff": "Splatenie súčasným tempom",
     "ahead": "{{amount}} vpred oproti zmluve",
@@ -1920,6 +1922,7 @@
     "deleted": "Opakovaná transakcia vymazaná",
     "confirmDeleteTitle": "Vymazať opakovanú transakciu?",
     "generated": "{{count}} transakcií vygenerovaných",
+    "detectedCount": "Rozpoznaných opakujúcich sa transakcií: {{count}}",
     "generated_one": "{{count}} transakcia vygenerovaná",
     "generated_few": "{{count}} transakcie vygenerované",
     "generated_many": "{{count}} transakcie vygenerované",
@@ -1929,6 +1932,7 @@
     "detectedEmpty": "Žiadne rozpoznané opakované položky",
     "showAll": "Zobraziť všetko",
     "generatePending": "Vygenerovať čakajúce",
+    "detectPending": "Rozpoznať opakujúce sa",
     "autoGenerate": "Generovať transakcie automaticky",
     "autoGenerateHelp": "Vytvorí transakciu vždy, keď je táto platba splatná. Vypni, ak chceš počkať na skutočnú platbu (napr. zo synchronizácie banky) a dovtedy ju zobrazovať len ako nadchádzajúcu.",
     "fxEstimate": "Odhad podľa posledného výmenného kurzu ({{rate}}). Konečná suma sa môže zmeniť.",
@@ -2645,6 +2649,8 @@
     "lastUpdated": "Aktualizované {{when}}",
     "refreshPrice": "Obnoviť cenu",
     "refreshAllPrices": "Obnoviť ceny",
+    "applyGrowthRules": "Použiť pravidlá rastu",
+    "growthApplied": "Použitých hodnôt rastu: {{count}}",
     "refreshAllPricesDone": "{{updated}}, {{skipped}}",
     "refreshAllPricesUpdated_one": "Aktualizovaná {{count}} cena",
     "refreshAllPricesUpdated_few": "Aktualizované {{count}} ceny",
@@ -2910,7 +2916,8 @@
     "priceHistoryResultRateLimited": "Zdroj kurzov je vyťažený. Skúste to o minútu.",
     "priceHistoryResultSplitMissing": "Trh v tomto období uvádza split, ktorý obchody pozície nezaznamenávajú. Ak sú obchody v jednotkách svojho dňa, zaznamenajte split a doplňte znova.",
     "priceHistorySearchFailed": "Vyhľadávanie zlyhalo.",
-    "priceHistoryResultAdjustedUnits": "Obchody sú v dnešných jednotkách upravených o neskorší split, zatiaľ čo ceny sa ukladajú tak, ako boli kótované každý deň. Zadajte skoršie obchody v jednotkách ich dňa a zaznamenajte split, potom doplňte znova."
+    "priceHistoryResultAdjustedUnits": "Obchody sú v dnešných jednotkách upravených o neskorší split, zatiaľ čo ceny sa ukladajú tak, ako boli kótované každý deň. Zadajte skoršie obchody v jednotkách ich dňa a zaznamenajte split, potom doplňte znova.",
+    "priceHistoryResultTradesDisagree": "Nič pred {{date}} sa nedá doplniť: ceny tohto symbolu pred týmto dátumom nezodpovedajú transakciám pozície. Ak sú transakcie správne, zdroj pravdepodobne upravil staršie ceny o udalosť, ktorú neuvádza ako split, napríklad emisiu s predkupným právom."
   },
   "reports": {
     "section": "Analytika",
@@ -5493,6 +5500,7 @@
     "unread": "Neprečítané",
     "unreadLabel": "Oznámenia, neprečítaných: {{number}}",
     "markAllRead": "Označiť všetko ako prečítané",
+    "refresh": "Obnoviť",
     "empty": "Nič nevyžaduje vašu pozornosť.",
     "loadError": "Oznámenia sa nepodarilo načítať.",
     "connection": {
